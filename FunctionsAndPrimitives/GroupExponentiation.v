@@ -235,7 +235,7 @@ Axiom  expa :
 
 Axiom  expm :
       forall {g a b : ppt} ,
-        (g ^^ a) ^^ b    =    g ^^ (b ^+^ a).
+        (g ^^ a) ^^ b    =    g ^^ (b ^*^ a).
 
 
 (*
@@ -253,7 +253,7 @@ Proposition   expcomm :
       forall {g a b : ppt} ,
         g ^^ a ^^ b  = g ^^ b ^^ a.
 Proof. intros. rewrite (@expm g a b). rewrite  (@expm g b a).
-rewrite racomm. reflexivity. Qed.
+rewrite rmcomm. reflexivity. Qed.
 
 (*Proposition   expid :
       forall {g a b c: ppt} ,
