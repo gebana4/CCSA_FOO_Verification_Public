@@ -16,6 +16,7 @@ Require Import Pair.
 
 Definition Blindness_prop (blind brand acc ub: list ppt -> ppt ) (bot : ppt) : Prop :=
   forall  (z : list ppt) (m0 m1 t n0 n1 : ppt) (t0 t1 : list ppt -> ppt),
+  n0 <> n1 ->
   Fresh n0 (m0 :: m1 :: t :: z) -> FreshTermc n0 t0 -> FreshTermc n0 t1 ->
   Fresh n1 (m0 :: m1 :: t :: z) -> FreshTermc n1 t0 -> FreshTermc n1 t1 ->
   let bn0 := brand [n0] in

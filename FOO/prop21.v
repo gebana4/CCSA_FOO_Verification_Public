@@ -45,7 +45,7 @@ Proposition prop21: forall n0 n1 z, forall m0 m1 t :ppt, forall t0 t1,
   z ++ [b m1 t bn0; b m0 t bn1; acc m1 t bn0 ti10 & acc m0 t bn1 ti11 ; If acc m1 t bn0 ti10 & acc m0 t bn1 ti11 Then ＜ ub m0 t bn1 ti11, ub m1 t bn0 ti10 ＞ Else (＜ ⫠, ⫠ ＞)].
 Proof.
   intros n0 n1 z m0 m1 t t0 t1  noteq. intros.
-  pose (Blindness z m0 m1 t (nonce n0) (nonce n1) t0 t1 H H0 H1 H2 H3 H4) as c. simpl in c.
+  pose (Blindness z m0 m1 t (nonce n0) (nonce n1) t0 t1 (fun E => noteq (nonce_inj n0 n1 E)) H H0 H1 H2 H3 H4) as c. simpl in c.
   apply (@cind_funcapp (fun lc =>  (firstn (length z) lc) ++ [(Nth (length z + 0) lc); (Nth (length z + 1) lc); (Nth (length z + 2) lc); ((π1 (Nth (length z + 2) lc)) ≟ ⫠) ])) in c;
     unfold Nth in c;
     repeat rewrite app_nth2_plus in c;
