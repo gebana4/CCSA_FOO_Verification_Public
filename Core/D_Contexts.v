@@ -303,9 +303,14 @@ Inductive Context (tol : TermOrList) : (ToL tol -> list ppt) -> Prop :=  (* meta
         -> Context tol c2
         -> Context tol  (fun x => (c1 x)++(c2 x))
 | cNth :
-      forall {c},
+      forall {c} (k : nat),
+      (forall x, length (c x) = k) ->
       (forall n, ContextTerm tol (fun x => (Nth n (c x)))) ->
       Context tol c
+| cSkipn :
+      forall {c n}, Context tol c -> Context tol (fun x => skipn n (c x))
+| cFirstn :
+      forall {c n}, Context tol c -> Context tol (fun x => firstn n (c x))
 | cId  :
     Context tol (Id tol List)
 with ContextTerm (tol : TermOrList)  : (ToL tol -> ppt) -> Prop :=
@@ -431,7 +436,7 @@ Proposition ctl :
         -> Context  hag tol (fun x => [c x]).
 Proof.
   intros.
-  apply cNth.
+  apply (cNth _ _ 1); [reflexivity|].
   intros.
   induction n.
 unfold Nth.
@@ -451,17 +456,9 @@ Proposition cTL   :
         Context hag tol c
         -> Context  hag tol (fun x => (TL (c x))).
 Proof.
-  intros.
-  apply cNth.
-  intros.
-  assert ((fun x : ToL tol => Nth n (TL (c x))) = (fun x : ToL tol => Nth (S n)(c x))).
-  apply functional_extensionality.
-  intros.
-  rewrite Nth_and_TL.
-  reflexivity.
-  rewrite H0.
-apply ctNth.
-assumption.
+  intros. assert (E : (fun x => TL (c x)) = (fun x => skipn 1 (c x))).
+  { apply functional_extensionality. intro x. unfold TL. destruct (c x); reflexivity. }
+  rewrite E. apply cSkipn. assumption.
 Qed.
 
 
@@ -547,31 +544,7 @@ Proposition cfirstn   :
       forall {hag tol c n} ,
         Context hag tol c
         -> Context  hag tol (fun x => (firstn n (c x))).
-Proof.
-  intros.
-  apply cNth.
-  intros.
-  assert ((n0 < n) \/ (n0 >= n)).
-  lia.
-  destruct H0.
-  assert ((fun x : ToL tol => Nth n0 (firstn n (c x))) = (fun x : ToL tol => Nth n0 (c x) )).
-  apply functional_extensionality.
-  intros.
-  rewrite Nth_and_firstn1.
-  reflexivity.
-  assumption.
-  rewrite H1.
-  apply ctNth.
-  assumption.
-  assert ((fun x : ToL tol => Nth n0 (firstn n (c x))) = (fun x : ToL tol => default)).
-  apply functional_extensionality.
-  intros.
-  rewrite Nth_and_firstn2.
-  reflexivity.
-  assumption.
-  rewrite H1.
-  apply DetCSContext.
-Qed.
+Proof. intros. apply cFirstn. assumption. Qed.
 
 
 Proposition Nth_and_skipn :
@@ -621,18 +594,7 @@ Proposition cskipn   :
       forall {hag tol c n} ,
         Context hag tol c
         -> Context  hag tol (fun x => (skipn n (c x))).
-Proof.
-  intros.
-  apply cNth.
-  intros.
-  assert ((fun x : ToL tol => Nth n0 (skipn n (c x))) = (fun x : ToL tol => Nth (n0 + n) (c x))).
-  apply functional_extensionality.
-  { intros.
-    apply Nth_and_skipn. }
-  rewrite H0.
-  apply ctNth.
-  assumption.
-Qed.
+Proof. intros. apply cSkipn. assumption. Qed.
 
 
 
@@ -666,6 +628,8 @@ Proof.
   Proof. intros.
          apply ( Context_mut  hag List (fun c =>   Context hag tol (fun x : ToL tol => c (c2 x)))
                    (fun c =>   ContextTerm hag tol (fun x : ToL tol => c (c2 x)))); try (intros; unfold Id; constructor; auto; constructor; auto).
+ all: intros; unfold Id in *; simpl in *; try assumption.
+ all: try (eapply cNth; [intro; match goal with Hl: forall x, length _ = _ |- _ => apply Hl end | assumption]).
 Qed.
 
 
@@ -677,7 +641,11 @@ Proposition tcCont   :
         -> Context  hag tol (fun x => (tc1  (c2 x))).
  Proof. intros. apply (Context_mut hag   Term (fun c =>  Context  hag tol (fun x : ToL tol => c (c2 x)))
                          (fun c =>  ContextTerm  hag tol (fun x : ToL tol => c (c2 x)))) ; try (intros; unfold Id; constructor; auto; constructor; auto; apply ctl; auto).
-  - unfold Id. auto.
+ all: intros; unfold Id in *; simpl in *; try assumption.
+ all: try (eapply cNth; [intro; match goal with Hl: forall x, length _ = _ |- _ => apply Hl end | assumption]).
+ all: try (apply ctCT; ProvePPT).
+ all: try (apply ctl; auto).
+ all: try auto.
 Qed.
 
 
@@ -693,7 +661,12 @@ Theorem ctx_up1:
 Proof. intros.
    apply (Context_mut c0 tol) with
       (P := fun  f =>  Context  c1 tol f)
-      (P0 := fun f => ContextTerm  c1 tol f); intros;  try (intros; unfold Id; constructor; auto; constructor; auto; apply ctl; auto). apply ctCT; ProvePPT.
+      (P0 := fun f => ContextTerm  c1 tol f); intros;  try (intros; unfold Id; constructor; auto; constructor; auto; apply ctl; auto).
+ all: intros; unfold Id in *; simpl in *; try assumption.
+ all: try (eapply cNth; [intro; match goal with Hl: forall x, length _ = _ |- _ => apply Hl end | assumption]).
+ all: try (apply ctCT; ProvePPT).
+ all: try (apply ctl; auto).
+ all: try auto.
 Qed.
 
 
@@ -703,8 +676,13 @@ Theorem ctx_up2:
 Proof. intros.
    apply (ContextTerm_mut c0 tol) with
       (P := fun  f =>  Context  c1 tol f)
-      (P0 := fun f => ContextTerm  c1 tol f); intros; try (intros; unfold Id; constructor; auto; constructor; auto; apply ctl; auto). apply ctCT; ProvePPT.
-auto. Qed.
+      (P0 := fun f => ContextTerm  c1 tol f); intros; try (intros; unfold Id; constructor; auto; constructor; auto; apply ctl; auto).
+ all: intros; unfold Id in *; simpl in *; try assumption.
+ all: try (eapply cNth; [intro; match goal with Hl: forall x, length _ = _ |- _ => apply Hl end | assumption]).
+ all: try (apply ctCT; ProvePPT).
+ all: try (apply ctl; auto).
+ all: try auto.
+Qed.
 
 
 
