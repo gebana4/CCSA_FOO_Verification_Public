@@ -47,10 +47,6 @@ Notation "'Len'" := (FuncInt Deterministic (narg 1) Lens).
 
 
 
-(*We just assume all the message has the same length now.*)
-Axiom EqLen : forall u u', EQ [Len [u]; Len [u']] = TRue.
-
-
 Theorem If_else: forall {b u u' u''},
     bppt b -> If b Then u Else (If b Then u' Else u'') = If b Then u Else u''.
   intros. rewrite (@If_eval (fun _ => u) (fun x => If x Then u' Else u'') b). rewrite (@If_false u' u''). reflexivity. all: try ProveContext.
@@ -125,6 +121,13 @@ Axiom (*metaaxiom*) decenc :
       forall {m : ppt} {n n'},
         Dec [❴ m ❵_(Pkey [n]) ＾ (Rand [n']);  (Skey [n])] = m.
 
+Axiom NonceLen : forall n m , (| nonce n |) = (| nonce m |).
+
+Axiom PairLen :
+  forall (x x' y y': ppt) , (| x |) = (| x' |) ->  (| y |) = (| y' |) ->  (| Pair [x ; y ] |) = (| Pair [x' ; y' ] |).
+
+Axiom skLen :  forall n m , (| Skey [nonce n] |) = (| Skey [nonce m] |).
+
   
   Notation "'cca_2'" := (CCA2 Len Enc Dec Pkey Skey Rand Error).
   Notation "'adv1' c1" := (adv (1) [c1]) (at level 101, left associativity).
@@ -160,7 +163,8 @@ Proof.
          ((fun x => [x; ❴＜π2 (If adv1 x ≟ x Then ＜sk1, n5＞ Else (If adv1 x ≟ x Then Error Else Dec_sk2 (adv1 x))), n＞❵_pk1 ＾ r2; (nonce n'')])
                       (If |＜sk1, n5＞| ≟ |＜Skey [n6], n5＞| Then ❴＜Skey [n8], n5＞❵_pk2 ＾ r1 Else Error))).
   intros n8.
-  repeat rewrite EqLen in *; repeat rewrite If_true in *; rewrite If_else. 
+  rewrite (PairLen sk1 (Skey [n6]) n5 n5 (skLen 2 7) eq_refl), ceqeq.
+  repeat rewrite If_true in *; rewrite If_else. 
   rewrite <- (@If_same ((adv1 ❴＜Skey [n8], n5＞❵_pk2 ＾ r1) ≟ (❴＜ Skey [n8], n5＞❵_pk2 ＾r1)) (adv1 ❴＜Skey [n8], n5＞❵_pk2 ＾r1)) at 1.
   rewrite Example7_3.
   rewrite (@If_morph_list (fun x => Dec x)).
@@ -189,7 +193,8 @@ Proof.
             (If |＜π2 Dec_sk2 (adv1 ❴＜Skey [n6], n5＞❵_pk2 ＾r1), n ＞| ≟ |＜π2 Dec_sk2 (adv1 ❴＜Skey [n6], n5＞❵_pk2 ＾r1), n7＞|
                 Then ❴＜π2 Dec_sk2 (adv1 ❴＜Skey [n6], n5＞❵_pk2 ＾r1), n8＞ ❵_pk1 ＾r2 Else Error))).
   intros n8.
-  repeat rewrite EqLen in *; repeat rewrite If_true in *; reflexivity.
+  rewrite (PairLen _ _ n n7 eq_refl (NonceLen 0 8)), ceqeq.
+  repeat rewrite If_true in *; reflexivity.
   rewrite H. rewrite H.
   apply (cca2 [nonce 2] [nonce 5]  (fun x => [❴＜Skey [n6], n5＞❵_pk2 ＾r1;   x;   nonce n'' ]) (＜π2 Dec_sk2 (adv1 ❴＜Skey [n6], n5＞❵_pk2 ＾r1), n ＞)  (＜π2 Dec_sk2 (adv1 ❴＜Skey [n6], n5＞❵_pk2 ＾r1), n7＞)).
   all: ProveCCA2. Qed.
