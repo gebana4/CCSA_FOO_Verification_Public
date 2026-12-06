@@ -146,6 +146,7 @@ Axiom IF_branch : forall {lz lz' x x' y y'} ,  forall {b b' : ppt} ,
       -> lz ++ b :: [(If b Then x Else y)] ~ lz' ++ b' :: [(If b' Then x' Else y')].
 
 Axiom If_branch : forall {lz lz' lx lx' ly ly': list ppt} , forall {b b' : ppt} ,
+      length lz = length lz' ->
       lz ++ [b] ++ lx ~ lz' ++ [b'] ++ lx' /\  lz ++ [b] ++ ly ~ lz' ++ [b'] ++ ly'
       -> lz ++ [b] ++ (IF b THEN lx ELSE ly) ~ lz' ++ [b'] ++ (IF b' THEN lx' ELSE ly').
 
