@@ -104,4 +104,4 @@ Axiom PairLen :
 
 
 Axiom TripleLen :
-    forall (x x' y y' z z': ppt) , (| x |) = (| x' |) ->  (| y |) = (| y' |) ->  (| Triple [x ; y ; z] |) = (| Triple [x' ; y' ; z' ] |).
+    forall (x x' y y' z z': ppt) , (| x |) = (| x' |) ->  (| y |) = (| y' |) ->  (| z |) = (| z' |) ->  (| Triple [x ; y ; z] |) = (| Triple [x' ; y' ; z' ] |).

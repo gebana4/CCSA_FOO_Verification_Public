@@ -815,6 +815,7 @@ assert (
         apply UbNUDBlindSign.
         ProveFresh. ProveFresh.
         apply  UbNUDFresh; ProveFresh.         
+    + apply NonceLen.
   - reflexivity. }
   13 : {
     unfold m0 , m1.
@@ -863,6 +864,7 @@ assert (
         apply UbNUDBlindSign.
         ProveFresh. ProveFresh.
         apply  UbNUDFresh; ProveFresh.     
+    + apply NonceLen.
   - reflexivity. }
   1, 2, 7, 8 : ProveNonceList.
   1, 5: ProveListFresh; try constructor; lia; constructor.

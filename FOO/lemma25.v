@@ -944,6 +944,7 @@ Proof.
     + apply TripleLen.
       * reflexivity.
       * reflexivity.
+      * apply NonceLen.
     + reflexivity.
   - unfold M1.
     apply PairLen.
@@ -956,6 +957,7 @@ Proof.
     + apply TripleLen.
       * reflexivity.
       * reflexivity.
+      * apply NonceLen.
     + reflexivity.
   - unfold M1.
     apply PairLen.
